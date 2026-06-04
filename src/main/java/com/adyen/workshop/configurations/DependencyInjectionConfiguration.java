@@ -7,6 +7,10 @@ import com.adyen.service.checkout.PaymentsApi;
 import com.adyen.util.HMACValidator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import com.adyen.service.RecurringApi;
+import com.adyen.service.checkout.ModificationsApi;
+
+
 
 @Configuration
 public class DependencyInjectionConfiguration {
@@ -20,7 +24,8 @@ public class DependencyInjectionConfiguration {
     Client client() {
         // Step 4
         var config = new Config();
-
+        config.setApiKey(applicationConfiguration.getAdyenApiKey()); // We now use the Adyen API Key
+        config.setEnvironment(Environment.TEST);		     // Sets the environment to TEST
         return new Client(config);
     }
 
@@ -33,4 +38,14 @@ public class DependencyInjectionConfiguration {
     HMACValidator hmacValidator() {
         return new HMACValidator();
     }
+
+    @Bean
+    RecurringApi recurringApi(Client client) {
+      return new RecurringApi(client);
+    }
+
+    @Bean
+    ModificationsApi modificationsApi(Client client) {
+      return new ModificationsApi(client);
+  }
 }
